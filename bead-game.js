@@ -574,11 +574,16 @@ function cellMatches(index) {
   return state.target[index] === state.placed[index];
 }
 
+function cellLocked(index) {
+  return Boolean(state.target[index] && state.placed[index] && cellMatches(index));
+}
+
 function updateCell(cell, index) {
   const target = state.target[index];
   const placed = state.placed[index];
   cell.classList.toggle("required", Boolean(target));
   cell.classList.toggle("filled", Boolean(placed));
+  cell.classList.toggle("locked", cellLocked(index));
   cell.classList.toggle("wrong", Boolean(placed && target && !cellMatches(index) && els.mistakeToggle.checked));
   cell.style.setProperty("--bead-color", placed ? toHex(placed.split(",").map(Number)) : target ? toHex(target.split(",").map(Number)) : "transparent");
 }
@@ -637,6 +642,7 @@ function checkCompletion() {
 
 function placeAt(index) {
   if (!state.selected || !state.target[index]) return;
+  if (cellLocked(index)) return;
   state.placed[index] = state.selected;
   const cell = els.board.querySelector(`[data-index="${index}"]`);
   if (cell) updateCell(cell, index);
@@ -763,7 +769,7 @@ els.togglePreview.addEventListener("click", () => {
 
 els.clear.addEventListener("click", () => {
   if (!confirm("清空当前关卡的已放置珠子？")) return;
-  state.placed.fill(null);
+  state.placed = state.placed.map((placed, index) => (cellLocked(index) ? placed : null));
   state.levelSolved = false;
   updateAllCells();
 });
