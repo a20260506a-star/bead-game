@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拼拼豆</title>
+  <link rel="stylesheet" href="bead-game.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="game-header">
+      <div>
+        <p class="eyebrow">Bead Puzzle</p>
+        <h1>拼拼豆</h1>
+      </div>
+      <div class="header-actions">
+        <button class="secondary-btn compact" id="homeBtn" type="button">主界面</button>
+        <div class="progress-card" aria-label="关卡进度">
+          <strong id="progressText">1 / 10</strong>
+          <span>已解锁</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="home-screen" id="homeScreen" aria-label="主界面">
+      <div class="home-copy">
+        <p class="eyebrow">Choose Level</p>
+        <h2>选择一个关卡开始</h2>
+      </div>
+      <div class="home-grid" id="homeLevelGrid"></div>
+      <section class="upload-card" aria-label="上传自定义图片">
+        <div>
+          <p class="eyebrow">Custom</p>
+          <h2>上传自己的图片生成拼豆关卡</h2>
+        </div>
+        <div class="upload-controls">
+          <label class="upload-drop">
+            <input id="customImageInput" type="file" accept="image/*">
+            <span id="customImageName">选择图片</span>
+          </label>
+          <label class="field-row">
+            <span>网格</span>
+            <select id="customGridSize">
+              <option value="24">24x24</option>
+              <option value="32" selected>32x32</option>
+              <option value="40">40x40</option>
+              <option value="48">48x48</option>
+            </select>
+          </label>
+          <label class="field-row">
+            <span>颜色</span>
+            <select id="customColorCount">
+              <option value="6">6 色</option>
+              <option value="8" selected>8 色</option>
+              <option value="10">10 色</option>
+              <option value="12">12 色</option>
+            </select>
+          </label>
+          <button class="primary-action" id="createCustomLevelBtn" type="button">生成关卡</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="game-layout hidden" id="gameLayout" aria-label="串珠拼图游戏">
+      <aside class="level-panel" aria-label="关卡列表">
+        <div class="panel-title">
+          <h2>关卡</h2>
+          <button class="text-btn" id="resetProgressBtn" type="button">重置进度</button>
+        </div>
+        <div class="level-list" id="levelList"></div>
+      </aside>
+
+      <section class="play-area" aria-label="当前关卡">
+        <div class="play-top">
+          <div>
+            <p class="level-kicker" id="levelKicker">第 1 关</p>
+            <h2 id="levelTitle">加载中</h2>
+            <p id="levelMeta" class="level-meta"></p>
+            <p id="remainingText" class="remaining-text">剩余 0 格</p>
+          </div>
+          <div class="play-actions">
+            <button class="secondary-btn compact hidden" id="viewOriginalBtn" type="button">查看原图</button>
+            <div class="completion-pill" id="completionPill">未完成</div>
+          </div>
+        </div>
+
+        <div class="board-stage">
+          <div class="board-card">
+            <img class="ghost-layer" id="ghostLayer" alt="" aria-hidden="true">
+            <div class="bead-board" id="beadBoard" aria-label="串珠棋盘"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="tools-panel" aria-label="工具">
+        <section class="target-card">
+          <div class="panel-title">
+            <h2>目标图</h2>
+            <button class="icon-btn" id="togglePreviewBtn" type="button" aria-pressed="true" title="显示或隐藏目标图">
+              <span aria-hidden="true">◐</span>
+            </button>
+          </div>
+          <div class="target-frame" id="targetFrame">
+            <img id="targetImage" alt="当前关卡目标图">
+          </div>
+        </section>
+
+        <section class="control-card">
+          <h2>辅助</h2>
+          <label class="toggle-row">
+            <span>半透明辅助图层</span>
+            <input id="ghostToggle" type="checkbox" checked>
+          </label>
+          <label class="toggle-row">
+            <span>错误立即高亮</span>
+            <input id="mistakeToggle" type="checkbox" checked>
+          </label>
+          <label class="toggle-row">
+            <span>未完成格提示</span>
+            <input id="emptyHintToggle" type="checkbox" checked>
+          </label>
+          <button class="secondary-btn" id="clearBtn" type="button">清空本关</button>
+        </section>
+
+        <section class="palette-card">
+          <h2>颜色</h2>
+          <div class="palette" id="palette" aria-label="颜色调色板"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <section class="completion-modal" id="completionModal" aria-hidden="true" aria-label="过关展示">
+    <div class="completion-backdrop"></div>
+    <div class="completion-dialog" role="dialog" aria-modal="true" aria-labelledby="completionTitle">
+      <canvas class="fireworks-canvas" id="fireworksCanvas" aria-hidden="true"></canvas>
+      <button class="modal-close" id="closeCompletionBtn" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow">Complete</p>
+      <h2 id="completionTitle">过关啦</h2>
+      <p class="completion-copy" id="completionCopy">看看原图，再去下一关。</p>
+      <div class="original-reveal">
+        <img id="completionImage" alt="完成关卡原图">
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="reviewLevelBtn" type="button">继续看本关</button>
+        <button class="primary-action" id="nextLevelBtn" type="button">下一关</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="bead-game.js"></script>
+</body>
+</html>

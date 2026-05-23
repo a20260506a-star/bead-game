@@ -1,0 +1,121 @@
+<view class="page">
+  <view class="header">
+    <view>
+      <text class="eyebrow">Bead Puzzle</text>
+      <text class="title">拼拼豆</text>
+    </view>
+    <view class="progress">
+      <text class="progress-num">{{unlockedCount}} / 10</text>
+      <text class="progress-label">已解锁</text>
+    </view>
+  </view>
+
+  <view wx:if="{{screen === 'home'}}" class="home">
+    <view class="section-head">
+      <text class="eyebrow">Choose Level</text>
+      <text class="section-title">选择关卡</text>
+    </view>
+
+    <view class="level-grid">
+      <view
+        wx:for="{{levels}}"
+        wx:key="uid"
+        class="level-card {{item.unlocked ? '' : 'locked'}}"
+      >
+        <image class="level-image" src="{{item.image}}" mode="aspectFit"></image>
+        <view class="level-body">
+          <text class="level-name">{{item.label}} · {{item.title}}</text>
+          <text class="level-detail">{{item.cols}}x{{item.rows}} · {{item.colors}} 色</text>
+          <view class="level-actions">
+            <button size="mini" type="primary" disabled="{{!item.unlocked}}" data-index="{{index}}" bindtap="startLevel">开始</button>
+            <button wx:if="{{item.custom}}" size="mini" class="delete-btn" data-index="{{index}}" catchtap="deleteCustomLevel">删除</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="upload-card">
+      <view>
+        <text class="eyebrow">Custom</text>
+        <text class="section-title">上传图片生成关卡</text>
+      </view>
+      <view class="upload-grid">
+        <button bindtap="chooseCustomImage">{{customImageName || '选择图片'}}</button>
+        <button type="primary" bindtap="createCustomLevel">生成关卡</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{screen === 'game'}}" class="game">
+    <view class="game-top">
+      <button size="mini" bindtap="showHome">主界面</button>
+      <view class="game-title">
+        <text class="eyebrow">{{currentLevel.label}}</text>
+        <text class="section-title">{{currentLevel.title}}</text>
+        <text class="meta">{{currentLevel.cols}}x{{currentLevel.rows}} · 剩余 {{remaining}} 格</text>
+      </view>
+      <view class="game-actions">
+        <button wx:if="{{currentCompleted}}" size="mini" bindtap="viewCurrentOriginal">查看原图</button>
+        <text class="pill {{currentCompleted ? 'done' : ''}}">{{currentCompleted ? '已完成' : '未完成'}}</text>
+      </view>
+    </view>
+
+    <view class="board-wrap">
+      <canvas
+        wx:if="{{!modalVisible}}"
+        type="2d"
+        id="boardCanvas"
+        class="board-canvas"
+        style="width: {{boardWidth}}px; height: {{boardHeight}}px;"
+        bindtouchstart="touchBoardStart"
+        bindtouchmove="touchBoardMove"
+        bindtouchend="touchBoardEnd"
+        bindtap="tapBoard"
+      ></canvas>
+    </view>
+
+    <view class="tools">
+      <view class="switches">
+        <button class="clear-btn" size="mini" bindtap="clearLevel">清空本关</button>
+      </view>
+
+      <view class="palette">
+        <view
+          wx:for="{{palette}}"
+          wx:key="key"
+          class="swatch {{selectedColor === item.key ? 'active' : ''}}"
+          style="background: {{item.hex}};"
+          data-key="{{item.key}}"
+          bindtap="selectColor"
+        >
+          <text>{{index + 1}}</text>
+        </view>
+      </view>
+
+      <button
+        wx:if="{{currentCompleted && !currentLevel.custom && currentLevel.id < 10}}"
+        class="next-level-btn"
+        type="primary"
+        bindtap="goNextLevel"
+      >下一关</button>
+    </view>
+  </view>
+
+  <view wx:if="{{modalVisible}}" class="modal">
+    <view class="modal-mask" bindtap="closeModal"></view>
+    <view class="modal-box">
+      <canvas type="2d" id="fireworksCanvas" class="fireworks"></canvas>
+      <button class="close" bindtap="closeModal">×</button>
+      <text class="eyebrow">{{modalMode === 'complete' ? 'Complete' : 'Original'}}</text>
+      <text class="modal-title">{{modalTitle}}</text>
+      <text class="modal-copy">{{modalCopy}}</text>
+      <image class="modal-image" src="{{modalImage}}" mode="aspectFit"></image>
+      <view class="modal-actions">
+        <button bindtap="closeModal">继续看本关</button>
+        <button type="primary" bindtap="modalPrimary">{{modalPrimaryText}}</button>
+      </view>
+    </view>
+  </view>
+
+  <canvas type="2d" id="workCanvas" class="hidden-canvas"></canvas>
+</view>
